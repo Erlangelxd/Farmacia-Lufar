@@ -259,6 +259,16 @@ por modelo sin ejecutar migraciones:
 python manage.py sync_roles
 ```
 
+Para cargar registros ficticios locales de catálogo, clientes, proveedor,
+inventario, una compra borrador, una compra recibida y una venta, ejecuta:
+
+```bash
+python manage.py seed_demo
+```
+
+El comando conserva los registros existentes, puede volver a ejecutarse y
+muestra las contraseñas aleatorias de las cuentas demo solo al crearlas.
+
 ## 8. Ejecución de las pruebas
 
 ```bash

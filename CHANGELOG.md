@@ -4,7 +4,23 @@ Todos los cambios relevantes del proyecto se documentan en este archivo.
 
 ## [No publicado]
 
+### Mejorado
+
+- Rediseño visual del acceso, panel y módulos con jerarquía tipográfica
+  editorial, acentos de inventario inspirados en etiquetas farmacéuticas,
+  tarjetas más planas, tablas con encabezados de marca y navegación refinada;
+  conserva la paleta verde y dorada y la estructura existente.
+- Accesibilidad transversal: mejor contraste de textos secundarios, foco de
+  teclado visible, navegación móvil inaccesible al estar cerrada y controles
+  de formularios asociados a sus mensajes de ayuda y error.
+- La vista previa de totales en ventas y compras se anuncia a lectores de
+  pantalla.
+
 ### Agregado
+
+- Comando idempotente `python manage.py seed_demo` con cuentas de prueba y
+  datos ficticios para catálogo, clientes, proveedores, lotes, movimientos,
+  compras y ventas, sin borrar ni sobrescribir registros existentes.
 
 - Script `docs/script-creacion-bd.sql` con el DDL completo del esquema SQLite:
   tablas de negocio, tablas de Django, claves foráneas, restricciones `CHECK`,
