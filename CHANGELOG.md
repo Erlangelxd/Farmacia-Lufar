@@ -18,6 +18,24 @@ Todos los cambios relevantes del proyecto se documentan en este archivo.
 
 ### Agregado
 
+- Configuración de despliegue gratuito en Render: blueprint `render.yaml` con
+  servicio web y PostgreSQL gratuitos, `build.sh` de producción,
+  `.python-version`, Gunicorn, WhiteNoise y `dj-database-url`.
+- Soporte opcional de PostgreSQL mediante `DATABASE_URL`; sin esa variable el
+  desarrollo local continúa usando `db.sqlite3`.
+- Endpoint público `/healthz/` para el health check de Render, con verificación
+  de la base de datos.
+- Comando `python manage.py crear_superusuario` que crea el administrador desde
+  `DJANGO_SUPERUSER_*` sin sobrescribir contraseñas existentes.
+- Comando `python manage.py ajustar_secuencias` que sincroniza las secuencias
+  de PostgreSQL después de cargar un fixture con IDs explícitos.
+- Detección automática del entorno Render para `DEBUG`, `ALLOWED_HOSTS`,
+  `CSRF_TRUSTED_ORIGINS`, cookies seguras y proxy HTTPS.
+- Guía `docs/DEPLOY_RENDER.md` con variables de entorno, migración de datos,
+  límites del plan gratuito y solución de problemas.
+- ADR-010 con la decisión de mantener SQLite local y usar PostgreSQL en Render.
+- Prueba del health check público en `tests/test_smoke.py`.
+
 - Comando idempotente `python manage.py cargar_catalogo_farmacia` con 64
   productos y categorías de farmacia; conserva los productos existentes y usa
   precios iniciales editables. La carga local dejó 70 productos en catálogo.

@@ -484,6 +484,38 @@ git push -u origin develop
 
 Reemplaza `USUARIO` por la cuenta u organización correspondiente.
 
+## 11. Despliegue gratuito en Render
+
+El proyecto incluye todo lo necesario para publicarse en el plan gratuito de
+Render sin romper el desarrollo local:
+
+| Archivo | Función |
+|---|---|
+| `render.yaml` | Blueprint con servicio web y PostgreSQL gratuitos. |
+| `build.sh` | Instala dependencias, recolecta estáticos, migra, ajusta secuencias, sincroniza roles y crea el superusuario. |
+| `.python-version` | Fija Python `3.14.10` en Render. |
+| `docs/DEPLOY_RENDER.md` | Guía completa: variables, datos, límites y solución de problemas. |
+
+Pasos resumidos:
+
+1. Sube el repositorio a GitHub.
+2. En Render elige **New → Blueprint** y conecta el repositorio.
+3. Aplica `render.yaml` y define `DJANGO_SUPERUSER_PASSWORD` cuando se solicite.
+4. Espera el estado **Live** y comprueba `https://TU-SERVICIO.onrender.com/healthz/`.
+
+En producción:
+
+- `gunicorn` sirve la aplicación y WhiteNoise sirve los estáticos.
+- `DEBUG` se desactiva solo porque Render define `RENDER`.
+- `DATABASE_URL` activa PostgreSQL; sin esa variable se mantiene SQLite local.
+- El filesystem es efímero, así que **no** se debe usar `db.sqlite3` en Render.
+- La PostgreSQL gratuita de Render expira a los 30 días. Para conservar datos,
+  usa una base gratuita externa (Neon o Supabase) en `DATABASE_URL`.
+
+Para migrar los datos actuales, exporta un fixture local y cárgalo contra la
+base externa. El procedimiento completo está en
+[DEPLOY_RENDER.md](docs/DEPLOY_RENDER.md).
+
 ## Configuración y seguridad
 
 El proyecto lee variables de entorno del proceso. No carga automáticamente un
@@ -495,6 +527,8 @@ Django.
 | `DJANGO_DEBUG` | `True` | Modo de desarrollo. En producción debe ser `False`. |
 | `DJANGO_SECRET_KEY` | Clave insegura solo para desarrollo | Clave criptográfica. Obligatoria cuando `DEBUG=False`. |
 | `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1,[::1]` | Hosts permitidos, separados por coma. |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | Vacío | Orígenes confiables para CSRF en dominios propios. |
+| `DATABASE_URL` | Vacío (usa SQLite) | Cadena de PostgreSQL para Render o un proveedor externo. |
 | `DJANGO_TIME_ZONE` | `America/La_Paz` | Zona horaria del negocio. Ajustable si corresponde. |
 
 Genera una clave para un entorno real:
@@ -522,7 +556,9 @@ Controles ya presentes:
 
 Antes de un despliegue real se debe configurar HTTPS, `DJANGO_DEBUG=False`,
 `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, `collectstatic`, backups y evaluar
-el paso a PostgreSQL si habrá varios usuarios concurrentes.
+el paso a PostgreSQL si habrá varios usuarios concurrentes. La guía
+[DEPLOY_RENDER.md](docs/DEPLOY_RENDER.md) cubre el despliegue gratuito y la
+migración de datos.
 
 ## Estructura del proyecto
 
@@ -692,6 +728,8 @@ el paso a PostgreSQL si habrá varios usuarios concurrentes.
 - [ADR-007: Catálogo visual de productos y categorías](docs/adr/ADR-007-catalogo-visual-productos-categorias.md)
 - [ADR-008: Inventario por lotes con movimientos transaccionales](docs/adr/ADR-008-inventario-lotes-movimientos.md)
 - [ADR-009: Compras, proveedores y recepción sobre lotes](docs/adr/ADR-009-compras-proveedores-recepcion.md)
+- [ADR-010: Despliegue gratuito en Render con PostgreSQL](docs/adr/ADR-010-despliegue-render-postgresql.md)
 - [Script de creación de la base de datos (SQLite)](docs/script-creacion-bd.sql)
 - [Diccionario de datos](docs/diccionario-de-datos.md)
+- [Despliegue gratuito en Render](docs/DEPLOY_RENDER.md)
 - [CHANGELOG](CHANGELOG.md)

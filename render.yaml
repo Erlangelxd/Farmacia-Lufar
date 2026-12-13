@@ -1,0 +1,54 @@
+# Blueprint de Render para Farmacia Lufar.
+#
+# Despliega un servicio web gratuito y una base PostgreSQL gratuita.
+# IMPORTANTE: la base gratuita de Render expira a los 30 días. Para una
+# demostración es suficiente; para conservar datos por más tiempo, cambia
+# DATABASE_URL por una base gratuita externa (Neon, Supabase, etc.) o sube
+# la base a un plan pago. Ver docs/DEPLOY_RENDER.md.
+
+databases:
+  - name: farmacia-lufar-db
+    plan: free
+    databaseName: farmacia_lufar
+    user: farmacia_lufar
+    region: oregon
+
+services:
+  - type: web
+    name: farmacia-lufar
+    runtime: python
+    plan: free
+    region: oregon
+    buildCommand: ./build.sh
+    startCommand: >-
+      gunicorn config.wsgi:application
+      --bind 0.0.0.0:$PORT
+      --workers 2
+      --threads 4
+      --worker-class gthread
+      --timeout 120
+      --access-logfile -
+      --error-logfile -
+    healthCheckPath: /healthz/
+    autoDeployTrigger: commit
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        value: ".onrender.com,localhost,127.0.0.1,[::1]"
+      - key: DJANGO_SECURE_SSL_REDIRECT
+        value: "False"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: farmacia-lufar-db
+          property: connectionString
+      # El build crea esta cuenta si defines la contraseña. Si la dejas vacía,
+      # el comando se omite y puedes cargar un fixture con tus propios usuarios.
+      - key: DJANGO_SUPERUSER_USERNAME
+        value: admin
+      - key: DJANGO_SUPERUSER_EMAIL
+        value: admin@example.com
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false

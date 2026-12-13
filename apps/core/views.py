@@ -1,7 +1,9 @@
 """Vistas compartidas y dashboard del sistema."""
 
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db import connection
 from django.db.models import Sum
+from django.http import JsonResponse
 from django.utils import timezone
 from django.views.generic import TemplateView
 
@@ -14,6 +16,17 @@ from apps.inventario.selectors import productos_con_stock_bajo
 from apps.ventas.models import Venta
 
 from .mixins import RoleRequiredMixin
+
+
+def health_check(request):
+    """Endpoint público para el health check de Render.
+
+    Verifica que el proceso responda y que la base de datos acepte una
+    consulta simple. Render considera sano cualquier código 2xx o 3xx.
+    """
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT 1")
+    return JsonResponse({"status": "ok"})
 
 
 class DashboardView(LoginRequiredMixin, TemplateView):

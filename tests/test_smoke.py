@@ -55,6 +55,7 @@ class InitialStructureTests(TestCase):
     def test_initial_routes_resolve(self):
         route_names = (
             "core:dashboard",
+            "core:healthz",
             "accounts:index",
             "accounts:login",
             "accounts:logout",
@@ -101,6 +102,11 @@ class InitialStructureTests(TestCase):
         for name in compras_arg_routes:
             with self.subTest(route=name):
                 self.assertTrue(reverse(name, args=[1]).startswith("/"))
+
+    def test_health_check_is_public(self):
+        response = self.client.get(reverse("core:healthz"))
+        self.assertEqual(response.status_code, 200)
+        self.assertJSONEqual(response.content, {"status": "ok"})
 
     def test_default_groups_exist(self):
         existing_groups = set(

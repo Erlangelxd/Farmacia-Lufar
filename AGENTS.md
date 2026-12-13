@@ -12,6 +12,10 @@
   pieces are in `templates/includes/`. Static assets are local in `static/`.
 - `README.md` covers setup and routes; `docs/ARCHITECTURE.md` covers module
   boundaries; decisions are in `docs/adr/`; changes belong in `CHANGELOG.md`.
+- Render deployment is defined by `render.yaml`, `build.sh`, and
+  `.python-version`; `docs/DEPLOY_RENDER.md` documents the free-plan workflow.
+  Production uses PostgreSQL via `DATABASE_URL`, Gunicorn, WhiteNoise, and
+  `/healthz/`; local development still defaults to `db.sqlite3`.
 
 ## Commands
 
@@ -135,7 +139,13 @@ python manage.py test apps.ventas.tests.VentaServiceTests.test_registra_venta_co
 
 - Settings read environment variables directly; there is no automatic `.env`
   loading. Relevant variables: `DJANGO_DEBUG`, `DJANGO_SECRET_KEY`,
-  `DJANGO_ALLOWED_HOSTS`, `DJANGO_TIME_ZONE` (default `America/La_Paz`).
+  `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `DATABASE_URL`,
+  `DJANGO_TIME_ZONE` (default `America/La_Paz`), and `DJANGO_SUPERUSER_*` for
+  the Render build.
+- On Render, `DJANGO_DEBUG` defaults to false because the `RENDER` variable is
+  present. `build.sh` runs `collectstatic`, `migrate`, `sync_roles`,
+  `ajustar_secuencias`, and `crear_superusuario`; the free PostgreSQL expires
+  after 30 days.
 - With `DJANGO_DEBUG=False`, a non-default `DJANGO_SECRET_KEY` is mandatory or
   Django refuses to start.
 - `db.sqlite3`, `.env*`, `staticfiles/`, and `media/` are git-ignored. Never

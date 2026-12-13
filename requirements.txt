@@ -1,1 +1,7 @@
 Django==6.1.1
+
+# Producción / Render
+dj-database-url>=2.2,<3
+gunicorn>=23,<24
+psycopg[binary]>=3.2,<4
+whitenoise[brotli]>=6.9,<7

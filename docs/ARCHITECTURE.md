@@ -295,3 +295,4 @@ Quedan pendientes las capas de servicio y las vistas:
 - [ADR-007: Catálogo visual de productos y categorías](adr/ADR-007-catalogo-visual-productos-categorias.md)
 - [ADR-008: Inventario por lotes con movimientos transaccionales](adr/ADR-008-inventario-lotes-movimientos.md)
 - [ADR-009: Compras, proveedores y recepción sobre lotes](adr/ADR-009-compras-proveedores-recepcion.md)
+- [ADR-010: Despliegue gratuito en Render con PostgreSQL](adr/ADR-010-despliegue-render-postgresql.md)
