@@ -269,6 +269,16 @@ python manage.py seed_demo
 El comando conserva los registros existentes, puede volver a ejecutarse y
 muestra las contraseñas aleatorias de las cuentas demo solo al crearlas.
 
+Para poblar el catálogo con 64 productos de farmacia, ejecuta:
+
+```bash
+python manage.py cargar_catalogo_farmacia
+```
+
+El comando agrega categorías y productos sin reemplazar los existentes. Incluye
+precios iniciales editables; no crea lotes ni declara existencias físicas. Los
+productos cargados no llevan etiquetas de demostración.
+
 ## 8. Ejecución de las pruebas
 
 ```bash

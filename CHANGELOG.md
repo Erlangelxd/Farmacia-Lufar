@@ -18,6 +18,9 @@ Todos los cambios relevantes del proyecto se documentan en este archivo.
 
 ### Agregado
 
+- Comando idempotente `python manage.py cargar_catalogo_farmacia` con 64
+  productos y categorías de farmacia; conserva los productos existentes y usa
+  precios iniciales editables. La carga local dejó 70 productos en catálogo.
 - Comando idempotente `python manage.py seed_demo` con cuentas de prueba y
   datos ficticios para catálogo, clientes, proveedores, lotes, movimientos,
   compras y ventas, sin borrar ni sobrescribir registros existentes.

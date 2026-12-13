@@ -14,7 +14,6 @@ from apps.accounts.constants import ADMIN_GROUP, SELLER_GROUP
 from apps.catalogo.models import (
     Categoria,
     FormaFarmaceutica,
-    Laboratorio,
     Presentacion,
     Producto,
 )
@@ -43,71 +42,70 @@ class Command(BaseCommand):
 
         today = timezone.localdate()
         category, _ = Categoria.objects.get_or_create(
-            nombre="Demostración",
-            defaults={"descripcion": "Categoría para datos de prueba."},
-        )
-        lab, _ = Laboratorio.objects.get_or_create(
-            nombre="Laboratorio de Prueba",
-            defaults={"pais": "Bolivia"},
+            nombre="Analgésicos y fiebre",
+            defaults={"descripcion": "Medicamentos para el dolor y la fiebre."},
         )
         tablet, _ = FormaFarmaceutica.objects.get_or_create(nombre="Tableta")
-        capsule, _ = FormaFarmaceutica.objects.get_or_create(nombre="Cápsula")
+        effervescent, _ = FormaFarmaceutica.objects.get_or_create(
+            nombre="Tableta efervescente"
+        )
         solution, _ = FormaFarmaceutica.objects.get_or_create(
             nombre="Solución"
         )
         box, _ = Presentacion.objects.get_or_create(nombre="Caja")
         bottle, _ = Presentacion.objects.get_or_create(nombre="Frasco")
+        tube, _ = Presentacion.objects.get_or_create(nombre="Tubo")
         unit, _ = Presentacion.objects.get_or_create(nombre="Unidad")
 
         product_specs = (
             {
-                "codigo": "DEMO-001",
-                "nombre": "Paracetamol 500 mg (Demo)",
+                "codigo": "FAR-0001",
+                "nombre": "Paracetamol 500 mg tabletas",
                 "principio_activo": "Paracetamol",
                 "forma_farmaceutica": tablet,
                 "presentacion": box,
                 "concentracion": "500 mg",
-                "precio_venta": Decimal("4.00"),
+                "precio_venta": Decimal("8.00"),
                 "stock_minimo": 10,
             },
             {
-                "codigo": "DEMO-002",
-                "nombre": "Ibuprofeno 400 mg (Demo)",
+                "codigo": "FAR-0002",
+                "nombre": "Ibuprofeno 400 mg tabletas",
                 "principio_activo": "Ibuprofeno",
-                "forma_farmaceutica": capsule,
+                "forma_farmaceutica": tablet,
                 "presentacion": box,
                 "concentracion": "400 mg",
-                "precio_venta": Decimal("6.50"),
+                "precio_venta": Decimal("12.00"),
                 "stock_minimo": 8,
             },
             {
-                "codigo": "DEMO-003",
-                "nombre": "Vitamina C 1 g (Demo)",
+                "codigo": "FAR-0003",
+                "nombre": "Vitamina C 1 g efervescente",
                 "principio_activo": "Ácido ascórbico",
-                "forma_farmaceutica": tablet,
-                "presentacion": box,
+                "forma_farmaceutica": effervescent,
+                "presentacion": tube,
                 "concentracion": "1 g",
-                "precio_venta": Decimal("2.50"),
+                "precio_venta": Decimal("28.00"),
                 "stock_minimo": 5,
             },
             {
-                "codigo": "DEMO-004",
-                "nombre": "Alcohol 70% (Demo)",
+                "codigo": "FAR-0004",
+                "nombre": "Alcohol medicinal 70% 500 ml",
                 "principio_activo": "Alcohol etílico",
                 "forma_farmaceutica": solution,
                 "presentacion": bottle,
                 "concentracion": "70%",
-                "precio_venta": Decimal("12.00"),
+                "precio_venta": Decimal("18.00"),
                 "stock_minimo": 5,
             },
             {
-                "codigo": "DEMO-005",
-                "nombre": "Termómetro digital (Demo)",
+                "codigo": "FAR-0005",
+                "nombre": "Termómetro digital clínico",
                 "principio_activo": "",
                 "forma_farmaceutica": None,
                 "presentacion": unit,
                 "concentracion": "",
-                "precio_venta": Decimal("30.00"),
+                "precio_venta": Decimal("45.00"),
                 "stock_minimo": 2,
             },
         )
@@ -117,10 +115,10 @@ class Command(BaseCommand):
             defaults = {
                 **spec,
                 "categoria": category,
-                "laboratorio": lab,
+                "laboratorio": None,
                 "unidad_medida": "UNIDAD",
                 "activo": True,
-                "descripcion": "Producto ficticio para pruebas locales.",
+                "descripcion": "Producto de catálogo farmacéutico.",
             }
             defaults.pop("codigo")
             producto, _ = Producto.objects.get_or_create(
@@ -163,12 +161,12 @@ class Command(BaseCommand):
 
         lotes = {}
         lot_specs = (
-            ("DEMO-001", "DEMO-PARA-A", 30, "2.00", 120),
-            ("DEMO-001", "DEMO-PARA-B", 20, "1.80", 360),
-            ("DEMO-002", "DEMO-IBU-A", 15, "3.10", 240),
-            ("DEMO-003", "DEMO-VITC-A", 8, "1.20", 500),
-            ("DEMO-004", "DEMO-ALC-A", 2, "7.00", 180),
-            ("DEMO-004", "DEMO-ALC-VENCIDO", 2, "6.50", -10),
+            ("FAR-0001", "DEMO-PARA-A", 30, "2.00", 120),
+            ("FAR-0001", "DEMO-PARA-B", 20, "1.80", 360),
+            ("FAR-0002", "DEMO-IBU-A", 15, "3.10", 240),
+            ("FAR-0003", "DEMO-VITC-A", 8, "1.20", 500),
+            ("FAR-0004", "DEMO-ALC-A", 2, "7.00", 180),
+            ("FAR-0004", "DEMO-ALC-VENCIDO", 2, "6.50", -10),
         )
         for product_code, lot_code, quantity, cost, days_to_expiry in lot_specs:
             producto = productos[product_code]
@@ -193,14 +191,14 @@ class Command(BaseCommand):
         self._create_purchase_examples(
             proveedor=proveedor,
             admin=admin,
-            producto=productos["DEMO-005"],
-            producto_recibido=productos["DEMO-002"],
+            producto=productos["FAR-0005"],
+            producto_recibido=productos["FAR-0002"],
             lote_recibido=lotes["DEMO-IBU-A"],
         )
         self._create_sale_example(
             seller=seller,
             customer=cliente,
-            product=productos["DEMO-001"],
+            product=productos["FAR-0001"],
         )
 
         self.stdout.write(
